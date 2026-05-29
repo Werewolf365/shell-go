@@ -44,6 +44,11 @@ func main() {
 				fmt.Println(args[0] + ": not found")
 			}
 		default:
+			if  _, err := exec.LookPath(tokens[0]); err == nil {
+			cmd := exec.Command(tokens[0], tokens[1:]...)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+			cmd.Run()
 			fmt.Println(cmd + ": command not found")
 		}
 	}
