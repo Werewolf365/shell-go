@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"slices"
 	"strings"
 )
@@ -26,18 +27,24 @@ func main() {
 		//Built in commands
 		command = strings.TrimSpace(command)
 		tokens := strings.Split(command, " ")
+		cmd := tokens[0]
+		args := tokens[1:]
 
-		if command == "exit" {
-			break
-		} else if strings.HasPrefix(command, "echo ") {
-			fmt.Println(command[5:])
-		} else if strings.HasPrefix(command, "type ") && slices.Contains(builtins, tokens[1]) {
-			fmt.Println(tokens[1] + " is a shell builtin")
-		} else if strings.HasPrefix(command, "type") {
-			fmt.Println(tokens[1] + ": not found")
-		} else {
-			fmt.Println(command + ": command not found")
+		switch cmd {
+		case "exit":
+			os.Exit(0)
+		case "echo":
+			fmt.Println(strings.Join(args, " "))
+		case "type":
+			if slices.Contains(builtins, args[0]) {
+				fmt.Println(args[0] + " is a shell builtin")
+			} else if path, _ := exec.LookPath(args[0]); path != "" {
+				fmt.Println(args[0] + " is " + path)
+			} else {
+				fmt.Println(args[0] + ": not found")
+			}
+		default:
+			fmt.Println(cmd + ": command not found")
 		}
-
 	}
 }
