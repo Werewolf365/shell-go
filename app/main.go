@@ -9,6 +9,11 @@ import (
 	"strings"
 )
 
+func log_fatal(err error){
+	fmt.Fprintln(os.Stderr, "Error reading input:", err)
+	os.Exit(1)
+}
+
 func main() {
 
 	reader := bufio.NewReader(os.Stdin)
@@ -20,8 +25,8 @@ func main() {
 
 		//Basic error handling
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Error reading input:", err)
-			os.Exit(1)
+		fmt.Fprintln(os.Stderr, "Error reading input:", err)
+		os.Exit(1)
 		}
 
 		//Built in commands
@@ -43,6 +48,7 @@ func main() {
 			} else {
 				fmt.Println(args[0] + ": not found")
 			}
+		case:"pwd":
 		default:
 			if _, err := exec.LookPath(cmd); err == nil {
 				path_cmd := exec.Command(tokens[0], tokens[1:]...)
