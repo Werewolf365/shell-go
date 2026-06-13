@@ -33,31 +33,29 @@ func main() {
 		command = strings.TrimSpace(command)
 		tokens := strings.Split(command, " ")
 		cmd := tokens[0]
-		args := tokens[1:]
-
-		switch cmd {
-		case "exit":
-			os.Exit(0)
-		case "echo":
-			fmt.Println(strings.Join(args, " "))
-		case "type":
-			if slices.Contains(builtins, args[0]) {
-				fmt.Println(args[0] + " is a shell builtin")
-			} else if path, _ := exec.LookPath(args[0]); path != "" {
-				fmt.Println(args[0] + " is " + path)
-			} else {
-				fmt.Println(args[0] + ": not found")
+		shell_args := tokens[1:]
+	// Function map is made in alphabetical order: REMEMBER to maintain said order	
+	var cmdFuncMap map[string]func(shell_args []string)
+	cmdFuncMap = map[string]func(shell_args []string){
+		"echo": func(shell_args []string) { fmt.Println(strings.Join(shell_args, " ")) },
+		"exit": func(shell_args []string) { os.Exit(0) },
+		"pwd":  func(shell_args []string) { pwd, _ := os.Getwd(); fmt.Println(pwd) },
+		"type": func(shell_args []string) {
+			if len(shell_args) == 0 {
+				fmt.Println("type command needs argument")
+			} else if len(shell_args) == 1 {
+				if _, ok := cmdFuncMap[shell_args[0]]; ok {
+					fmt.Println(shell_args[0] + " is a shell builtin")
+				} else {
+					if path, _ := exec.LookPath(shell_args[0]); path != "" {
+						fmt.Println(shell_args[0] + " is " + path)
+					} else {
+						fmt.Println(shell_args[0] + ": not found")
+					}
+				}
 			}
-		case:"pwd":
-		default:
-			if _, err := exec.LookPath(cmd); err == nil {
-				path_cmd := exec.Command(tokens[0], tokens[1:]...)
-				path_cmd.Stdout = os.Stdout
-				path_cmd.Stderr = os.Stderr
-				path_cmd.Run()
-			} else {
-				fmt.Println(cmd + ": command not found")
-			}
+		},
+	}
 
 		}
 	}
