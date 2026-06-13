@@ -5,36 +5,17 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"slices"
 	"strings"
 )
 
-func log_fatal(err error){
+func log_fatal(err error) {
 	fmt.Fprintln(os.Stderr, "Error reading input:", err)
 	os.Exit(1)
 }
 
 func main() {
 
-	reader := bufio.NewReader(os.Stdin)
-	builtins := []string{"exit", "type", "echo"}
-	for {
-		// Basic declarations
-		fmt.Print("$ ")
-		command, err := reader.ReadString('\n')
-
-		//Basic error handling
-		if err != nil {
-		fmt.Fprintln(os.Stderr, "Error reading input:", err)
-		os.Exit(1)
-		}
-
-		//Built in commands
-		command = strings.TrimSpace(command)
-		tokens := strings.Split(command, " ")
-		cmd := tokens[0]
-		shell_args := tokens[1:]
-	// Function map is made in alphabetical order: REMEMBER to maintain said order	
+	// Function map is made in alphabetical order: REMEMBER to maintain said order
 	var cmdFuncMap map[string]func(shell_args []string)
 	cmdFuncMap = map[string]func(shell_args []string){
 		"echo": func(shell_args []string) { fmt.Println(strings.Join(shell_args, " ")) },
@@ -57,6 +38,34 @@ func main() {
 		},
 	}
 
+	reader := bufio.NewReader(os.Stdin)
+	for {
+		// Basic declarations
+		fmt.Print("$ ")
+		command, err := reader.ReadString('\n')
+
+		//Basic error handling
+		if err != nil {
+			log_fatal(err)
 		}
+
+		tokens := strings.Split(strings.TrimSpace(command), " ")
+		cmd := tokens[0]
+		shell_args := tokens[1:]
+
+		if cmdFunc, ok := cmdFuncMap[cmd]; ok == true {
+			cmdFunc(shell_args)
+		} else {
+			if path, _ := exec.LookPath(cmd); path != "" {
+				cmd := exec.Command(cmd, shell_args...)
+				cmd.Stdin = os.Stdin
+				cmd.Stdout = os.Stdout
+				cmd.Stderr = os.Stderr
+				cmd.Run()
+			} else {
+				fmt.Println(cmd + ": command not found")
+			}
+		}
+
 	}
 }
