@@ -18,6 +18,12 @@ func main() {
 	// Function map is made in alphabetical order: REMEMBER to maintain said order
 	var cmdFuncMap map[string]func(shell_args []string)
 	cmdFuncMap = map[string]func(shell_args []string){
+		"cd": func(shell_args []string) {
+			err := os.Chdir(shell_args[0])
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "cd: "+err.Error())
+			}
+		},
 		"echo": func(shell_args []string) { fmt.Println(strings.Join(shell_args, " ")) },
 		"exit": func(shell_args []string) { os.Exit(0) },
 		"pwd":  func(shell_args []string) { pwd, _ := os.Getwd(); fmt.Println(pwd) },
