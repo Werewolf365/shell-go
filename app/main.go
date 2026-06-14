@@ -21,7 +21,7 @@ func main() {
 		"cd": func(shell_args []string) {
 			err := os.Chdir(shell_args[0])
 			if err != nil {
-				fmt.Fprintln("cd: " + shell_args[0] + ": No such file or directory")
+				fmt.Fprintln(fmt.Printf("cd: %s: No such file or directory\n", shell_args[0]))
 			}
 		},
 		"echo": func(shell_args []string) { fmt.Println(strings.Join(shell_args, " ")) },
