@@ -70,6 +70,10 @@ func main() {
 		cmd := tokens[0]
 		shell_args := tokens[1:]
 
+		if strings.HasPrefix(shell_args[0], "'") {
+			shell_args[0] = "shellargs[0]"
+		}
+
 		if cmdFunc, ok := cmdFuncMap[cmd]; ok == true {
 			cmdFunc(shell_args)
 		} else {
