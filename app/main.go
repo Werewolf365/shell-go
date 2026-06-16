@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 )
 
@@ -19,7 +20,17 @@ func main() {
 	var cmdFuncMap map[string]func(shell_args []string)
 	cmdFuncMap = map[string]func(shell_args []string){
 		"cd": func(shell_args []string) {
-			err := os.Chdir(shell_args[0])
+			dir := shell_args[0]
+			if strings.HasPrefix(dir, "~") {
+				var env string
+				if runtime.GOOS == "windows" {
+					env = "USERPROFILE"
+				} else {
+					env = "HOME"
+				}
+				dir = os.Getenv(env) + dir[1:]
+			}
+			err := os.Chdir(dir)
 			if err != nil {
 				fmt.Println("cd:", shell_args[0]+":", "No such file or directory")
 			}
