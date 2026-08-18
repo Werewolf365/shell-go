@@ -39,9 +39,7 @@ func main() {
 		"exit": func(shell_args []string) { os.Exit(0) },
 		"pwd":  func(shell_args []string) { pwd, _ := os.Getwd(); fmt.Println(pwd) },
 		"type": func(shell_args []string) {
-			if len(shell_args) == 0 {
-				fmt.Println("type command needs argument")
-			} else if len(shell_args) == 1 {
+			if len(shell_args) == 1 {
 				if _, ok := cmdFuncMap[shell_args[0]]; ok {
 					fmt.Println(shell_args[0] + " is a shell builtin")
 				} else {
@@ -53,6 +51,14 @@ func main() {
 				}
 			}
 		},
+	}
+
+	requiresArgs := map[string]bool{
+		"cd":   true,
+		"echo": false,
+		"pwd":  false,
+		"exit": false,
+		"type": true,
 	}
 
 	reader := bufio.NewReader(os.Stdin)
@@ -70,8 +76,9 @@ func main() {
 		cmd := tokens[0]
 		shell_args := tokens[1:]
 
-		if strings.HasPrefix(shell_args[0], "'") {
-			shell_args[0] = "shellargs[0]"
+		if requiresArgs[cmd] && len(shell_args) == 0 {
+			fmt.Println(cmd + ": missing argument")
+			continue
 		}
 
 		if cmdFunc, ok := cmdFuncMap[cmd]; ok == true {
