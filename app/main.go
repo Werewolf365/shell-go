@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+
+	"github.com/google/shlex"
 )
 
 func log_fatal(err error) {
@@ -72,7 +74,14 @@ func main() {
 			log_fatal(err)
 		}
 
-		tokens := strings.Split(strings.TrimSpace(command), " ")
+		//tokens := strings.Split(strings.TrimSpace(command), " ")
+		command = strings.TrimSpace(command)
+		tokens, err := shlex.Split(command)
+
+		if len(tokens[0]) == 0 {
+			os.Exit(0)
+		}
+
 		cmd := tokens[0]
 		shell_args := tokens[1:]
 
